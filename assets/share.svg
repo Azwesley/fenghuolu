@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+ <defs>
+  <radialGradient id="bg"><stop stop-color="#374039"/><stop offset="1" stop-color="#151a17"/></radialGradient>
+  <linearGradient id="frame" y2="1"><stop stop-color="#d7be91"/><stop offset="1" stop-color="#826344"/></linearGradient>
+  <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="#f0dab6" stroke-width=".4" opacity=".13"/></pattern>
+ </defs>
+ <rect width="1200" height="630" fill="url(#bg)"/>
+ <path d="M0 480 215 285l94 106 105-241 155 230 136-154 183 226 98-80 214 143v115H0Z" fill="#343c32"/>
+ <path d="M0 540 197 410l162 107 143-124 182 115 108-83 160 107 101-50 147 88v60H0Z" fill="#514e3d"/>
+ <circle cx="862" cy="178" r="98" fill="#bd9367" opacity=".12"/><circle cx="862" cy="178" r="70" fill="none" stroke="#d1ad7e" stroke-width="1" opacity=".5"/>
+ <path d="M-50 395q136-95 228-5m51 12q97-83 183-1m131-31q79-74 147 1m113 3q115-93 205-4m64 1q89-63 157 1" fill="none" stroke="#d5be8e" stroke-width="2" opacity=".32"/>
+ <rect x="32" y="30" width="1136" height="570" rx="4" fill="none" stroke="url(#frame)" stroke-width="2"/>
+ <rect x="41" y="39" width="1118" height="552" rx="3" fill="none" stroke="#d8c59b" stroke-width=".7" opacity=".48"/>
+ <text x="84" y="114" fill="#d0ac76" font-family="serif" font-size="23" letter-spacing="9">FENG HUO LU  ·  THE FIVE-SEAT CHRONICLE</text>
+ <text x="79" y="319" fill="#f1e4ca" font-family="serif" font-size="123" font-weight="700" letter-spacing="25">烽火录</text>
+ <text x="92" y="378" fill="#c4ad86" font-family="serif" font-size="38" letter-spacing="13">烟起时分</text>
+ <path d="M93 413h409" stroke="#ae8051" stroke-width="1"/>
+ <text x="94" y="461" fill="#b9b29e" font-family="serif" font-size="23" letter-spacing="3">五人暗身份卡牌 · 开局即战</text>
+ <text x="94" y="502" fill="#898d7f" font-family="serif" font-size="17" letter-spacing="4">听军令  ·  读人心  ·  定胜负</text>
+ <image x="766" y="196" width="246" height="320" href="hero-yun.svg"/>
+ <image x="930" y="179" width="206" height="344" href="hero-fei.svg"/>
+ <image x="1048" y="242" width="165" height="267" href="hero-heng.svg"/>
+ <path d="M804 554h309" stroke="#b3966b" opacity=".5"/>
+ <text x="804" y="579" fill="#cfbc98" font-family="serif" font-size="16" letter-spacing="5">入局无须登录</text>
+ <rect width="1200" height="630" fill="url(#grain)"/>
+</svg>

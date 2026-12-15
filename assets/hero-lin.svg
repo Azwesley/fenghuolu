@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240" role="img" aria-label="陶临川">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#55513f" />
+      <stop offset="1" stop-color="#262820" />
+    </linearGradient>
+    <linearGradient id="hair" x2=".9" y2="1">
+      <stop stop-color="#38352e" />
+      <stop offset="1" stop-color="#131815" />
+    </linearGradient>
+    <linearGradient id="skin" x2=".3" y2="1">
+      <stop stop-color="#e3c6a2" />
+      <stop offset="1" stop-color="#b88c69" />
+    </linearGradient>
+    <linearGradient id="yun" x2=".75" y2="1">
+      <stop stop-color="#728879" />
+      <stop offset="1" stop-color="#303e39" />
+    </linearGradient>
+    <linearGradient id="heng" x2=".8" y2="1">
+      <stop stop-color="#b68978" />
+      <stop offset="1" stop-color="#584842" />
+    </linearGradient>
+    <linearGradient id="xun" x2=".8" y2="1">
+      <stop stop-color="#a79065" />
+      <stop offset="1" stop-color="#54543f" />
+    </linearGradient>
+    <linearGradient id="fei" x2=".8" y2="1">
+      <stop stop-color="#a65843" />
+      <stop offset="1" stop-color="#493331" />
+    </linearGradient>
+    <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="4" r=".45" fill="#f3dbad" opacity=".18" />
+      <path d="M0 8 8 0" stroke="#fff1cf" stroke-width=".35" opacity=".09" />
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <clipPath id="clip">
+      <path d="M12 16Q12 8 20 8h140q8 0 8 8v208H12Z" />
+    </clipPath>
+  </defs>
+<g clip-path="url(#clip)">
+<rect width="180" height="240" fill="#34505d"/><circle cx="120" cy="67" r="54" fill="#c48448"/>
+<path d="M0 139L34 75 79 149 162 62 190 110V240H0Z" fill="#253642"/>
+<path d="M-10 227Q13 160 75 151L109 149Q171 170 190 238Z" fill="#26333c" stroke="#d3a365" stroke-width="3"/>
+<path d="M44 175L89 225 140 166 117 159 87 191 59 159Z" fill="#dbb174"/>
+<path d="M49 91Q25 25 77 29Q98 -19 125 23L115 32Q152 45 129 121L118 164 55 149Z" fill="#191e26"/>
+<path d="M51 79Q87 88 113 47L132 88 117 141 80 165 51 128Z" fill="url(#skin)"/>
+<path d="M41 71L43 50Q79 33 132 56L136 77Q84 60 41 71" fill="#ae4934" stroke="#d69a5e" stroke-width="2"/>
+<path d="M84 54L93 43 104 57 95 69Z" fill="#f1c276"/>
+<path d="M57 94L79 99M96 98L121 88" stroke="#432d27" stroke-width="5"/>
+<path d="M59 104L78 103M96 103L116 100" stroke="#39261f" stroke-width="2.8"/>
+<path d="M85 103L78 120L88 121" fill="none" stroke="#955038" stroke-width="2"/>
+<path d="M51 112Q61 139 82 137Q111 141 128 103Q115 174 84 191Q54 166 51 112M84 124Q100 121 111 139L84 130 65 139Q70 123 84 124" fill="#221f20"/>
+<path d="M19 203L54 181 64 197 24 219M155 203L127 183 119 197 153 219" fill="#485e68" stroke="#b69458" stroke-width="2"/>
+</g><rect x="12" y="8" width="156" height="216" stroke="#c8ae79" fill="none" stroke-width="2"/><rect width="180" height="240" fill="url(#grain)"/></svg>

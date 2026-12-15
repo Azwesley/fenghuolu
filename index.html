@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#171b18">
   <meta name="description" content="一款原创的五人暗身份三国风卡牌桌游。无需登录，手机浏览器即可开战。">
   <meta property="og:title" content="烽火录 · 烟起时分">
@@ -11,7 +11,7 @@
   <title>烽火录 · 烟起时分</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=856a5c47">
+  <link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
   <main class="app">
@@ -23,15 +23,15 @@
       <div class="top-actions">
         <button class="quiet-btn" id="help-btn" aria-label="查看规则">规则</button>
         <button class="sound-btn" id="sound-btn" aria-label="关闭音效">◖♪</button>
-        <button class="share-btn" id="share-btn"><span aria-hidden="true">↗</span><span>邀友同观</span></button>
+        <button class="share-btn" id="share-btn"><span aria-hidden="true">↗</span><span>复制链接</span></button>
       </div>
     </header>
     <section class="game">
       <div class="ribbon"><span class="ribbon-line"></span><span>卷 · 壹</span><span class="ribbon-line"></span></div>
-      <div class="table-heading"><span id="chapter-kicker">第一回 · 烽烟既起</span><span class="rule-dot">◆</span><span id="turn-label">静候入局</span></div>
+      <div class="table-heading"><span id="chapter-kicker">赤壁前夜 · 十轮破营</span><span class="rule-dot">◆</span><span id="turn-label">静候入局</span></div>
       <section id="lobby" class="lobby" aria-label="选择武将">
-        <div class="intro-copy"><span class="intro-eyebrow">天下大势 · 以五人局演义</span><h1>烟起时分</h1><p>诏书未至，营火先明。<br>四方来客里，谁愿与君同生？</p></div>
-        <div class="choice-label"><span>选择你的武将</span><span>四位英雄 · 各有绝技</span></div>
+        <div class="intro-copy"><span class="intro-eyebrow">建安十三年 · 赤壁</span><h1>烟起时分</h1><p>你是义军，须在十轮内击败君主。<br>四人中藏着一名同袍，别误伤了他。</p></div>
+        <div class="choice-label"><span>选择你的武将</span><span>五位英雄 · 各有绝技</span></div>
         <div class="hero-choices" id="hero-choices"></div>
         <button class="begin-btn" id="begin-btn">击鼓入局<span aria-hidden="true">　↗</span></button>
         <div class="lobby-note"><span>⚔</span> 五人暗身份 · 本局身份 <b>义军</b> · 离线也能玩</div>
@@ -69,8 +69,8 @@
         <div class="gameover hidden" id="gameover">
           <div class="gameover-sash">本局终章</div>
           <div class="gameover-seal">战</div>
-          <h2 id="outcome-title"></h2><p id="outcome-text"></p>
-          <button id="replay-btn" class="begin-btn replay-btn">换将再战 <span>↗</span></button>
+          <h2 id="outcome-title"></h2><p id="outcome-text"></p><p id="roster"></p>
+          <button id="replay-btn" class="begin-btn replay-btn">再战一局 <span>↗</span></button>
           <button id="lobby-btn" class="restart-text">返回选将</button>
         </div>
         <div class="reaction hidden" id="reaction" role="dialog" aria-modal="true" aria-labelledby="reaction-title">
@@ -85,16 +85,16 @@
         <button class="modal-close" id="modal-close" aria-label="关闭">×</button><div class="modal-kicker">一盏茶 · 阅尽战局</div>
         <h2 id="modal-title">军中约法</h2>
         <div class="rule-list">
-          <div><b>壹</b><span><strong>制胜</strong>你是义军。击败身份公开的君主即可取胜。若你被击败，本局便告终。</span></div>
+          <div><b>壹</b><span><strong>制胜</strong>你是义军。十轮内击败身份公开的君主即可取胜。若你被击败，本局便告终。</span></div>
           <div><b>贰</b><span><strong>出牌</strong>轮到你时摸两张牌。「攻」可伤一名相邻敌手，「疗」回复一点体力，「观星」再摸两张。</span></div>
-          <div><b>叁</b><span><strong>看穿</strong>其他身份暂时保密。死亡时公开。留意互相施「疗」的同盟，君主与谋士也可能相互支援。</span></div>
-          <div><b>肆</b><span><strong>身法</strong>「陆绯」每回合可额外出一张「攻」。「崔岳」每回合替自己挡下一点伤害。</span></div>
-          <div><b>伍</b><span><strong>手机</strong>点击选牌，再点击高亮的对手。你也可以双击「攻」自动选最近的敌手。</span></div>
+          <div><b>叁</b><span><strong>看穿</strong>其他身份暂时保密。死亡时公开。留意互相施「疗」的同盟，忠臣保护君主，游离者也会攻击君主。</span></div>
+          <div><b>肆</b><span><strong>身法</strong>「陆绯」每回合可额外出一张「攻」。沈云策前五轮每轮首次受击减伤一点。点头像看技能。</span></div>
+          <div><b>伍</b><span><strong>手机</strong>点击选牌，再点击高亮的对手。再点一次取消。左右滑动看牌，结束时自动保留最左侧体力加二张牌。</span></div>
         </div>
-        <div class="modal-note">每局由浏览器现场发牌 · 随机选择暗身份 · 仅供即兴对弈</div>
+        <div class="modal-note">「闪」抵消一次伤害，「夺策」拿走一张牌。「烈酒」强化下一次攻，「强弩」增加射程和次数。「烽火」波及范围内所有其他角色。</div>
       </section>
     </div>
   </main>
-  <script src="game.js"></script>
+  <script src="game.js?v=51"></script>
 </body>
 </html>

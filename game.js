@@ -3,20 +3,21 @@
 
   const $ = id => document.getElementById(id);
   const HEROES = [
-    {id:'yun',name:'沈云策',title:'折冲将军',lane:'北境军门',skill:'每次自己的回合，首次受到攻击时伤害 −1。',details:'披甲迎敌 · 守中有攻'},
-    {id:'heng',name:'白蘅',title:'青囊游医',lane:'江南药庐',skill:'本局首次危急时自动回复一点体力。',details:'随军行医 · 从容自持'},
-    {id:'xun',name:'顾行舟',title:'玄简谋士',lane:'太学旧友',skill:'每回合首次打出计策后，再摸一张牌。',details:'运筹帷幄 · 进退由心'},
-    {id:'fei',name:'陆绯',title:'轻骑校尉',lane:'赤羽斥候',skill:'每回合可多用一次「攻」，且攻击距离 +1。',details:'追风逐影 · 双刃不歇'}
+    {id:'yun',name:'沈云策',title:'折冲将军',lane:'北境军门',skill:'前五轮每轮首次受击减伤一点。',details:'披甲迎敌 · 守中有攻'},
+    {id:'heng',name:'白蘅',title:'青囊游医',lane:'江南药庐',skill:'首次濒危时保留一点体力。',details:'随军行医 · 从容自持'},
+    {id:'xun',name:'顾行舟',title:'玄简谋士',lane:'太学旧友',skill:'每回合首张计策多摸一张牌。',details:'运筹帷幄 · 进退由心'},
+    {id:'fei',name:'陆绯',title:'轻骑校尉',lane:'赤羽斥候',skill:'射程加一，每回合可出两张「攻」。',details:'追风逐影 · 双刃不歇'},
+    {id:'lin',name:'陶临川',title:'赤曜弓手',lane:'西岭飞骑',skill:'每回合首次出「攻」多摸一张牌。',details:'引弓逐日 · 后发先至'}
   ];
   const DEFS = {
-    sha:{name:'攻',art:'⚔',suit:'赤 · 长锋',desc:'攻击一名距离一以内的角色，令其失去一点体力。',cls:'sha'},
+    sha:{name:'攻',art:'⚔',suit:'赤 · 长锋',desc:'攻击一名射程内的角色，令其失去一点体力。',cls:'sha'},
     shan:{name:'闪',art:'◉',suit:'青 · 流影',desc:'攻牌来时可选用一张「闪」抵消伤害。',cls:'shan'},
     tao:{name:'疗',art:'✿',suit:'青 · 春枝',desc:'恢复自己一点体力。体力已满时可指定任意受伤角色。',cls:'tao'},
     draw:{name:'观星',art:'✳',suit:'金 · 星盘',desc:'再摸两张牌。每回合可用多次。',cls:'draw'},
     trick:{name:'夺策',art:'⇄',suit:'茶 · 风谋',desc:'从一名持牌角色处随机取走一张手牌。',cls:'trick'},
     wine:{name:'烈酒',art:'◒',suit:'赤 · 燃血',desc:'本回合下一次攻击额外造成一点伤害。',cls:'wine'},
-    aoe:{name:'烽火',art:'✹',suit:'赤 · 号令',desc:'对射程一以内的所有角色各造成一点伤害。',cls:'aoe'},
-    weapon:{name:'强弩',art:'╱',suit:'金 · 机括',desc:'装备后攻击距离提升至二，本回合可多出一张「攻」。',cls:'weapon'}
+    aoe:{name:'烽火',art:'✹',suit:'赤 · 号令',desc:'对射程内的所有角色各造成一点伤害。',cls:'aoe'},
+    weapon:{name:'强弩',art:'╱',suit:'金 · 机括',desc:'装备后攻击距离提升至二，每回合可多出一张「攻」。',cls:'weapon'}
   };
   const ROLES = {
     lord:{name:'君主',badge:'天命',color:'role-lord'},
@@ -42,7 +43,7 @@
   }
   function shuffleCards(pool){return shuffle(pool);}
   function makePlayer(id,hero,role,isHuman=false){
-    return {id,hero,role,isHuman,hp:role==='lord'?5:4,max:role==='lord'?5:4,alive:true,hand:[],weapon:false,attackCount:0,drunk:false,shield:0,skillUsed:false,braceUsed:false,firstTrick:false,skipDraw:false};
+    return {id,hero,role,isHuman,hp:role==='lord'?5:4,max:role==='lord'?5:4,alive:true,hand:[],weapon:false,attackCount:0,drunk:false,shield:0,skillUsed:false,braceUsed:false,firstTrick:false,attackSkillUsed:false,skipDraw:false};
   }
   function startGame(){
     cardSerial=0;const selected=HEROES[selectedHero];$('reaction').classList.add('hidden');
@@ -51,14 +52,19 @@
     bots=shuffle(bots).map((b,i)=>({...b,hero:aiHeroes[i%aiHeroes.length]}));
     // The game's hidden identities are assigned after players sit down. The sovereign is always revealed.
     const seats=[makePlayer(0,selected.id,'rebel',true)];
-    bots.forEach(b=>seats.push(makePlayer(Number(b.id),b.hero,b.role)));
+    bots.forEach((b,i)=>seats.push(makePlayer(i+1,b.hero,b.role)));
     seats.forEach(p=>{p.hand=[];});
-    state={players:seats,deck:makeDeck(),discard:[],turn:0,round:0,phase:'intro',logs:[],lastMessage:'鼓声初动，诸军听令。',selection:null,gameOver:false,wineBonus:0,direction:rand(2)?'顺时针':'逆时针'};
+    state={players:seats,deck:makeDeck(),discard:[],turn:0,round:0,phase:'intro',logs:[],lastMessage:'鼓声初动，诸军听令。',selection:null,gameOver:false,wineBonus:0,direction:'顺时针'};
     // All seats draw before play. A fresh 37-card deck provides enough turns for a short opening.
     seats.forEach(p=>draw(p,4));
+    const hand=seats[0].hand;
+    if(!hand.some(c=>c.type==='sha')){
+      const other=seats.slice(1).map(p=>p.hand).concat([state.deck]).find(h=>h.some(c=>c.type==='sha'));
+      const i=other.findIndex(c=>c.type==='sha');[hand[0],other[i]]=[other[i],hand[0]];
+    }
     state.turn=0;startTurn(true);
     $('lobby').classList.add('hidden');$('board').classList.remove('hidden');
-    $('chapter-kicker').textContent='第一回 · 烽烟既起';
+    
     addLog('战局铺开。君主的身份已经昭告。','round-chip');
     addLog('你以「'+HEROES[selectedHero].name+'」加入战场，暗持义军身份。');
     if(state.players.find(p=>p.role==='lord')?.hero) addLog('天命之人坐镇中军，四周仍有三位身份待明。');
@@ -80,20 +86,20 @@
     let guard=0;
     while(!player.alive&&guard++<5){state.turn=(state.turn+1)%5;player=state.players[state.turn];}
     if(!player?.alive)return;
-    player.attackCount=0;player.firstTrick=false;player.braceUsed=false;
+    state.ending=false;player.steps=0;player.attackCount=0;player.firstTrick=false;player.braceUsed=false;player.attackSkillUsed=false;
     state.wineBonus=0;state.selection=null;selectedCardId=null;
-    if(player.isHuman){state.round++;if(!first)addLog('第 '+state.round+' 轮 · 轮到你出谋。','round-chip');}
+    if(player.isHuman){state.round++;if(state.round>10){finish('负','十轮已过，援军抵达，君主守住了大营。');return;}if(!first)addLog('第 '+state.round+' 轮 · 轮到你出谋。','round-chip');}
     if(player.skipDraw){player.skipDraw=false;addLog(playerName(player)+'本轮失去摸牌机会。');}
     else draw(player,2);
     state.lastMessage=player.isHuman?'你的回合 · 可出牌，或结束回合。':playerName(player)+'正在观察战局。';
     updateDisplay();
-    if(!player.isHuman)turnTimer=setTimeout(()=>aiTurn(player),720);
+    if(!player.isHuman)turnTimer=setTimeout(()=>aiTurn(player),330);
   }
   function playerName(p){if(!p)return '无名者';return p.isHuman?'你':HEROES.find(x=>x.id===p.hero).name;}
   function opponentsFor(role){return role==='lord'||role==='loyal'?['rebel','shadow']:['lord','loyal'];}
   function isEnemy(a,b){return opponentsFor(a.role).includes(b.role);}
   function nextPlayer(){if(!state||state.gameOver)return;state.turn=(state.turn+1)%5;startTurn();}
-  function attackDistance(a,b){const diff=Math.abs(a.id-b.id);return Math.min(diff,5-diff);}
+  function attackDistance(a,b){const live=state.players.filter(p=>p.alive),diff=Math.abs(live.indexOf(a)-live.indexOf(b));return Math.min(diff,live.length-diff);}
   function inRange(a,b,skill=false){return a!==b&&b.alive&&attackDistance(a,b)<=weaponRange(a)+(skill?1:0);}
   function weaponRange(p){return p.weapon?2:1;}
   function canHit(a,b,skill=false){return a!==b&&b.alive&&isEnemy(a,b)&&attackDistance(a,b)<=weaponRange(a)+(skill?1:0);}
@@ -104,17 +110,17 @@
   }
   function takeCard(p,id){const i=p.hand.findIndex(c=>c.id===id);return i<0?null:p.hand.splice(i,1)[0];}
   function discard(card){if(card)state.discard.push(card);}
-  function isMyTurn(){return state&&!state.gameOver&&state.players[state.turn].isHuman;}
+  function isMyTurn(){return state&&!state.gameOver&&!state.ending&&state.players[state.turn].isHuman;}
   function renderHand(){
     const player=state.players[0];$('hand-count').textContent=player.hand.length+' 张';
     const hand=$('hand');hand.innerHTML=player.hand.map((c,i)=>{const d=DEFS[c.type];return '<button class="playing-card '+d.cls+(selectedCardId===c.id?' chosen':'')+(isMyTurn()?'':' inactive')+'" data-card="'+c.id+'" aria-label="'+d.name+'，'+d.desc+'" title="'+d.desc+'" '+(!isMyTurn()?'disabled':'')+'><span class="card-corner">'+c.number+c.suit+'</span><span class="card-art">'+d.art+'</span><span class="card-name">'+d.name+'</span><span class="card-suit">'+d.suit+'</span><span class="card-type">'+d.desc.slice(0,4)+'</span></button>';}).join('');
     hand.querySelectorAll('.playing-card').forEach(btn=>{btn.addEventListener('click',()=>useCard(btn.dataset.card));btn.addEventListener('dblclick',()=>{const c=player.hand.find(x=>x.id===btn.dataset.card);if(c?.type==='sha')useCard(c.id,true);});});
-    const n=player.hand.length;if(state.selection==='sha')$('hand-tip').textContent='选中「攻」后，点亮色框的角色即可发起攻击。';else if(state.selection==='trick')$('hand-tip').textContent='选择一名有手牌的角色，夺取一张随机手牌。';else if(state.selection==='aoe')$('hand-tip').textContent='「烽火」会打击所有近处的角色。';else if(n>8)$('hand-tip').textContent='点击手牌施展技能 · 左右滑动查看全部 '+n+' 张牌';else $('hand-tip').textContent='点击「攻」后选一名亮框角色，或双击「攻」自动选最近目标。';
+    const n=player.hand.length;if(state.selection==='sha')$('hand-tip').textContent='选中「攻」后，点亮色框的角色即可发起攻击。';else if(state.selection==='trick')$('hand-tip').textContent='选择一名有手牌的角色，夺取一张随机手牌。';else if(state.selection==='aoe')$('hand-tip').textContent='「烽火」会打击所有近处的角色。';else if(n>8)$('hand-tip').textContent='点击手牌施展技能 · 左右滑动查看全部 '+n+' 张牌';else $('hand-tip').textContent='点「攻」再点亮框角色。左右滑动看手牌，点头像看技能。';
   }
   function seatMarkup(p){
     const hero=HEROES.find(h=>h.id===p.hero), role=ROLES[p.role];
     const revealed=p.role==='lord'||!p.alive;
-    const tag=revealed?role.badge:'未明';
+    const tag=revealed?role.name:'未明';
     const tagClass=revealed?role.color:'hidden-role';
     return '<div class="seat-card" data-seat="'+p.id+'" tabindex="'+(p.alive?'0':'-1')+'" role="button" aria-label="'+playerName(p)+(revealed?'，身份 '+role.name:'，身份未公开')+'，体力 '+p.hp+'，手牌 '+p.hand.length+' 张"><span class="target-marker">↗</span>'+icon(p.hero)+'<div class="seat-info"><div class="seat-name">'+hero.name+(p.id===0?' <span style="color:#bfa063;font-size:9px">·我</span>':'')+'</div><div class="seat-title">'+hero.title+' · '+(p.alive?hero.lane:'已退场')+'</div><div class="seat-ident '+tagClass+'">'+tag+'</div><div class="seat-hp" aria-label="体力 '+p.hp+' / '+p.max+'">'+Array.from({length:p.max},(_,i)=>'<i class="hp-pip '+(i<p.hp?'on':'')+'"></i>').join('')+'</div><span class="hand-count-mini">手牌 '+p.hand.length+'</span></div></div>';
   }
@@ -123,9 +129,9 @@
     state.players.forEach(p=>{
       if(p.isHuman)return;const el=$('seat-'+p.id);el.className='seat p'+p.id+(p.alive?'':' dead');
       const isTargetable=isMyTurn()&&p.alive&&(
-        state.selection==='sha'?inRange(state.players[0],p,state.players[0].hero==='fei'&&state.players[0].attackCount===0):
+        state.selection==='sha'?inRange(state.players[0],p,state.players[0].hero==='fei'):
         state.selection==='shan'||state.selection==='trick'?p.hand.length>0:
-        state.selection==='aoe'?inRange(state.players[0],p,state.players[0].hero==='fei'&&state.players[0].attackCount===0):
+        state.selection==='aoe'?inRange(state.players[0],p,state.players[0].hero==='fei'):
         state.selection==='tao'&&p.hp<p.max
       );
       if(p.id===state.turn)el.classList.add('is-current');
@@ -138,7 +144,8 @@
     const me=state.players[0];$('player-seat').innerHTML='<div class="player-card">'+icon(me.hero)+'<div class="player-details"><div class="seat-name">'+HEROES.find(h=>h.id===me.hero).name+'</div><div class="seat-title">'+HEROES.find(h=>h.id===me.hero).title+'</div><div class="player-role">义军 <span class="rebel-indicator">◆</span></div><div class="seat-hp">'+Array.from({length:me.max},(_,i)=>'<i class="hp-pip '+(i<me.hp?'on':'')+'"></i>').join('')+'</div><div class="hand-count-mini">体力 '+me.hp+' / '+me.max+'</div></div></div>';
     $('deck-count').textContent=state.deck.length;$('discard-count').textContent=state.discard.length;
     $('direction-mark').textContent=state.direction==='顺时针'?'↻':'↺';
-    $('turn-label').textContent=state.players[state.turn].isHuman?'轮到你 · 出牌阶段':playerName(state.players[state.turn])+' · 行动中';
+    $('chapter-kicker').textContent='赤壁 · 第 '+Math.min(state.round,10)+' / 10 轮';
+    $('turn-label').textContent=state.gameOver?'战局已定':state.players[state.turn].isHuman?'轮到你 · 出牌阶段':playerName(state.players[state.turn])+' · 行动中';
     $('battle-notice').textContent=state.lastMessage;
     $('round-count').textContent='第 '+Math.max(state.round,1)+' 轮';
     $('end-turn').disabled=!isMyTurn();renderHand();renderLog();
@@ -156,13 +163,13 @@
       const excess=player.hand.splice(maxHand);
       excess.forEach(discard);addLog('你将多余的 '+excess.length+' 张手牌收入弃牌堆。');
     }
-    say('你收住阵脚，下一营接续行动。');updateDisplay();setTimeout(nextPlayer,340);
+    state.ending=true;say('你收住阵脚，下一营接续行动。');updateDisplay();nextPlayer();
   }
   function useCard(id,automatic=false){
     if(!isMyTurn())return;const me=state.players[0],c=me.hand.find(x=>x.id===id);if(!c)return;
-    if(c.type==='sha'){
+    if(id===selectedCardId&&!automatic){state.selection=null;selectedCardId=null;updateDisplay();return;}if(c.type==='sha'){
       if(me.attackCount>=playsPerTurn(me)){toast('本回合「攻」已尽 · 装备强弩可再出一张');return;}
-      const available=state.players.slice(1).filter(p=>p.alive&&inRange(me,p,me.hero==='fei'&&me.attackCount===0));
+      const available=state.players.slice(1).filter(p=>p.alive&&inRange(me,p,me.hero==='fei' ));
       if(!available.length){toast('近处暂时没有可攻击的角色');return;}
       state.selection='sha';selectedCardId=id;state.target=undefined;updateDisplay();
       say('出「攻」 · 选择一名亮框角色。');
@@ -174,10 +181,10 @@
       state.selection='trick';selectedCardId=id;state.target=undefined;updateDisplay();say('选择一名持牌角色，夺取一张手牌。');return;
     }
     if(c.type==='aoe'){
-      const targets=state.players.slice(1).filter(p=>p.alive&&inRange(me,p,me.hero==='fei'&&me.attackCount===0));
+      const targets=state.players.slice(1).filter(p=>p.alive&&inRange(me,p,me.hero==='fei' ));
       if(!targets.length){toast('近处没有可及角色，烽火暂时无法传递');return;}
       takeCard(me,id);discard(c);state.selection=null;selectedCardId=null;
-      addLog('你点燃烽火，近处敌手逐一应战。');ping('attack');
+      tacticSkill(me);addLog('你点燃烽火，近处敌手逐一应战。');ping('attack');
       (async()=>{for(const p of targets){await resolveDamage(me,p,1,'烽火');if(state.gameOver)break;}settleOutcome();updateDisplay();})();
       return;
     }
@@ -187,7 +194,7 @@
       if(!allies.length){toast('所有角色体力完好，这张「疗」先留在手里');return;}
       state.selection='tao';selectedCardId=id;updateDisplay();say('选择一位受伤的角色，为其疗伤。');return;
     }
-    if(c.type==='draw'){takeCard(me,id);discard(c);draw(me,2);tacticSkill(me);addLog('你观星辨位，摸取两张牌。');ping('draw');say('星象已明，又得两张手牌。');return;}
+    if(c.type==='draw'){selectedCardId=null;state.selection=null;takeCard(me,id);discard(c);draw(me,2);tacticSkill(me);addLog('你观星辨位，摸取两张牌。');ping('draw');say('星象已明，又得两张手牌。');return;}
     if(c.type==='trick'&&state.selection!=='trick')return;
     if(c.type==='wine'){takeCard(me,id);discard(c);state.wineBonus++;addLog('你饮下一盏烈酒，本回合攻击将更猛烈。','help-hint');ping('tap');state.selection=null;selectedCardId=null;say('气力正盛 · 下次攻击额外造成一点伤害。');return;}
     if(c.type==='weapon'){
@@ -195,14 +202,15 @@
     }
   }
   function handleTarget(id){
-    if(!isMyTurn()||!state.selection)return;const me=state.players[0],p=state.players[id],type=state.selection;if(!p||!p.alive)return;
+    if(!isMyTurn())return;if(!state.selection){toast(HEROES.find(h=>h.id===state.players[id].hero).skill);return;}const me=state.players[0],p=state.players[id],type=state.selection;if(!p||!p.alive)return;
     if(type==='sha'){
-      if(!inRange(me,p,me.hero==='fei'&&me.attackCount===0)){toast('距离不够，选高亮的邻座角色');return;}
+      if(!inRange(me,p,me.hero==='fei' )){toast('距离不够，选高亮的邻座角色');return;}
       if(me.attackCount>=playsPerTurn(me)){toast('本回合已无可用攻势');return;}
       const c=takeCard(me,selectedCardId);if(!c){state.selection=null;updateDisplay();return;}
       discard(c);me.attackCount++;const bonus=state.wineBonus;state.wineBonus=0;
+      attackSkill(me);
       addLog('你对 '+playerName(p)+' 打出一张「攻」。');ping('attack');
-      (async()=>{await resolveDamage(me,p,1+bonus,'攻');if(!state.gameOver){state.selection=null;selectedCardId=null;say('锋芒已出 · 可继续用牌，或结束回合。');}})();
+      (async()=>{await resolveDamage(me,p,1+bonus,'攻');if(!state.gameOver){state.selection=null;selectedCardId=null;updateDisplay();}})();
       return;
     }
     if(type==='trick'){
@@ -222,9 +230,12 @@
   function tacticSkill(player){
     if(player.hero==='xun'&&!player.firstTrick){player.firstTrick=true;draw(player,1);addLog(player.isHuman?'顾行舟施展奇策，额外摸一张牌。':playerName(player)+'再摸到一张牌。','help-hint');}
   }
+  function attackSkill(player){
+    if(player.hero==='lin'&&!player.attackSkillUsed){player.attackSkillUsed=true;draw(player,1);addLog(player.isHuman?'陶临川使出「逐日」，额外摸一张牌。':playerName(player)+'使出「逐日」，顺势补牌。','help-hint');}
+  }
   async function resolveDamage(source,target,n,cause){
     if(!target.alive||state.gameOver)return;
-    if(target.hero==='yun'&&!target.braceUsed){n=Math.max(0,n-1);target.braceUsed=true;addLog((target.isHuman?'你':'沈云策')+'挺盾格挡，化解一点伤害。','help-hint');}
+    if(target.hero==='yun'&&!target.braceUsed&&state.round<6){n=Math.max(0,n-1);target.braceUsed=true;addLog((target.isHuman?'你':'沈云策')+'挺盾格挡，化解一点伤害。','help-hint');}
     if(target.shield){const blocked=Math.min(target.shield,n);target.shield-=blocked;n-=blocked;}
     const dodge=target.hand.findIndex(c=>c.type==='shan');
     const dodgeOdds=(target.role==='loyal'||target.role==='lord')?.70:.44;
@@ -253,7 +264,7 @@
     target.hp=Math.max(0,target.hp-n);
     addLog(playerName(target)+'失去 '+n+' 点体力。');
     ping('attack');
-    if(target.hp<=0){target.alive=false;target.hand.splice(0).forEach(discard);if(target.equipped)discard(target.equipped);const role=ROLES[target.role];addLog(playerName(target)+'退场 · 身份揭晓为「'+role.name+'」。','round-chip');}
+    if(target.hp<=0){target.alive=false;target.hand.splice(0).forEach(discard);if(target.equipped){discard(target.equipped);target.equipped=null;}const role=ROLES[target.role];addLog(playerName(target)+'退场 · 身份揭晓为「'+role.name+'」。','round-chip');}
     state.lastMessage=(target.alive?playerName(target)+'受伤，体力 '+target.hp+'/'+target.max+'。':playerName(target)+'已退场，身份为「'+ROLES[target.role].name+'」。');
     updateDisplay();settleOutcome();
   }
@@ -270,7 +281,7 @@
     }
   }
   function finish(result,story){
-    if(state.gameOver)return;state.gameOver=true;state.phase='over';clearTimeout(turnTimer);
+    if(state.gameOver)return;state.gameOver=true;$('roster').textContent=state.players.slice(1).map(p=>playerName(p)+' · '+ROLES[p.role].name).join('　');state.phase='over';clearTimeout(turnTimer);
     $('outcome-title').textContent=result==='胜'?'烽火已燃':'战局落幕';$('outcome-text').textContent=story;
     $('gameover').classList.remove('hidden');$('end-turn').disabled=true;
     state.lastMessage=result==='胜'?'义军得胜 · 鼓角未歇。':'战局已定 · 山河另有主人。';
@@ -279,6 +290,7 @@
   }
   function aiTurn(me){
     if(!state||state.gameOver||state.players[state.turn]!==me)return;
+    if(++me.steps>10){scheduleAi(me,120,true);return;}
     // Wounded allies are worth protecting, especially the known commander.
     const ally=state.players.filter(p=>p.alive&&!isEnemy(me,p)&&p.hp<p.max).sort((a,b)=>a.hp-b.hp)[0];
     const healCard=me.hand.find(c=>c.type==='tao');
@@ -287,8 +299,10 @@
       me.hand.splice(me.hand.indexOf(healCard),1);discard(healCard);heal(target,1,'疗');scheduleAi(me,440);return;
     }
     const drawCard=me.hand.find(c=>c.type==='draw');
-    if(drawCard&&me.hand.length<4){me.hand.splice(me.hand.indexOf(drawCard),1);discard(drawCard);draw(me,2);addLog(playerName(me)+'打出「观星」，补充两张手牌。');scheduleAi(me,360);return;}
-    const candidates=state.players.filter(p=>canHit(me,p,me.hero==='fei'&&me.attackCount===0));
+    if(drawCard&&me.hand.length<4){me.hand.splice(me.hand.indexOf(drawCard),1);discard(drawCard);draw(me,2);tacticSkill(me);addLog(playerName(me)+'打出「观星」，补充两张手牌。');scheduleAi(me,360);return;}
+    const equip=me.hand.find(c=>c.type==='weapon');
+    if(equip&&!me.weapon){me.equipped=takeCard(me,equip.id);me.weapon=true;addLog(playerName(me)+'装备了强弩。');updateDisplay();scheduleAi(me,300);return;}
+    const candidates=state.players.filter(p=>canHit(me,p,me.hero==='fei' ));
     let targets=candidates;
     if(me.role==='shadow'){
       const lord=state.players.find(p=>p.role==='lord'&&p.alive);
@@ -305,20 +319,21 @@
       const attack=me.hand.find(c=>c.type==='sha');
       if(attack){
         const wine=me.hand.find(c=>c.type==='wine');
-        if(wine&&me.role!=='rebel'&&me.attackCount===0){me.hand.splice(me.hand.indexOf(wine),1);discard(wine);state.wineBonus++;addLog(playerName(me)+'饮下烈酒，气势更盛。');}
+        if(wine&&me.role!=='rebel' ){me.hand.splice(me.hand.indexOf(wine),1);discard(wine);state.wineBonus++;addLog(playerName(me)+'饮下烈酒，气势更盛。');}
         me.hand.splice(me.hand.indexOf(attack),1);discard(attack);me.attackCount++;
+        attackSkill(me);
         const target=targets[0];addLog(playerName(me)+'向 '+playerName(target)+' 发起攻势。');state.lastMessage=playerName(me)+'打出了一张「攻」。';updateDisplay();
         setTimeout(()=>{if(!state.gameOver){const bonus=state.wineBonus;state.wineBonus=0;resolveDamage(me,target,1+bonus,'攻').then(()=>scheduleAi(me,460));}},360);return;
       }
     }
-    const aoe=me.hand.find(c=>c.type==='aoe');
-    if(aoe&&candidates.length>1){me.hand.splice(me.hand.indexOf(aoe),1);discard(aoe);tacticSkill(me);addLog(playerName(me)+'燃起「烽火」，波及近处敌营。');(async()=>{for(const p of candidates){await resolveDamage(me,p,1,'烽火');if(state.gameOver)break;}scheduleAi(me,440);})();return;}
+    const aoe=me.hand.find(c=>c.type==='aoe'),nearby=state.players.filter(p=>inRange(me,p,me.hero==='fei'));
+    if(aoe&&candidates.length>nearby.length/2){me.hand.splice(me.hand.indexOf(aoe),1);discard(aoe);tacticSkill(me);addLog(playerName(me)+'燃起「烽火」，波及近处敌营。');(async()=>{for(const p of nearby){await resolveDamage(me,p,1,'烽火');if(state.gameOver)break;}scheduleAi(me,440);})();return;}
     const steal=me.hand.find(c=>c.type==='trick');const rich=targets.find(p=>p.hand.length>1);
     if(steal&&rich){me.hand.splice(me.hand.indexOf(steal),1);discard(steal);tacticSkill(me);me.hand.push(rich.hand.splice(rand(rich.hand.length),1)[0]);addLog(playerName(me)+'施展夺策，顺走一张手牌。');updateDisplay();scheduleAi(me,360);return;}
     if(me.hand.length>me.hp+2){
       const ids=me.hand.map(c=>c.id);shuffle(ids);const excess=ids.slice(0,me.hand.length-(me.hp+2));excess.forEach(id=>discard(me.hand.splice(me.hand.findIndex(c=>c.id===id),1)[0]));
     }
-    scheduleAi(me,490,true);
+    scheduleAi(me,230,true);
   }
   function scheduleAi(me,delay,finishTurn=false){turnTimer=setTimeout(()=>{if(!state||state.gameOver||state.players[state.turn]!==me)return;if(finishTurn){addLog(playerName(me)+'整顿旗阵，结束了回合。');nextPlayer();}else aiTurn(me);},delay);}
 
@@ -333,10 +348,14 @@
     $('modal-close').onclick=()=>$('modal').classList.add('hidden');
     $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden');};
     $('sound-btn').onclick=()=>{muted=!muted;$('sound-btn').textContent=muted?'♪':'◖♪';$('sound-btn').setAttribute('aria-label',muted?'开启音效':'关闭音效');toast(muted?'音效已关闭':'音效已开启');};
-    $('share-btn').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'烽火录 · 烟起时分',text:'来一局五人暗身份卡牌对弈。打开链接即战。',url:location.href});}else if(navigator.clipboard&&location.protocol!=='file:'){await navigator.clipboard.writeText(location.href);toast('对局链接已复制，邀友同观！');}else{const i=document.createElement('input');i.value=location.href;document.body.append(i);i.select();document.execCommand('copy');i.remove();toast('对局链接已复制，邀友同观！');}}catch(e){if(e.name!=='AbortError')toast('分享链接：'+location.href);}};
+    $('share-btn').onclick=async()=>{
+      const url='https://azwesley.github.io/fenghuolu/';
+      try{await navigator.clipboard.writeText(url);toast('已复制游戏链接，发给朋友即可开局');}
+      catch{window.prompt('长按复制游戏链接',url);}
+    };
     $('expand-log').onclick=()=>{logExpanded=!logExpanded;renderLog();$('expand-log').textContent=logExpanded?'⌃':'⌄';};
     $('replay-btn').onclick=()=>{state=null;$('gameover').classList.add('hidden');startGame();};
-    $('lobby-btn').onclick=()=>{state=null;$('gameover').classList.add('hidden');$('board').classList.add('hidden');$('lobby').classList.remove('hidden');renderLobby();};
+    $('lobby-btn').onclick=()=>{state=null;$('chapter-kicker').textContent='赤壁前夜 · 十轮破营';$('turn-label').textContent='静候入局';$('round-count').textContent='';$('gameover').classList.add('hidden');$('board').classList.add('hidden');$('lobby').classList.remove('hidden');renderLobby();};
     document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden');if((e.key==='e'||e.key==='E')&&$('lobby').classList.contains('hidden'))beforeTurnEnd();});
   }
   bindUI();renderLobby();

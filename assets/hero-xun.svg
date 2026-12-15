@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240" role="img" aria-label="xun">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#55513f" />
+      <stop offset="1" stop-color="#262820" />
+    </linearGradient>
+    <linearGradient id="hair" x2=".9" y2="1">
+      <stop stop-color="#38352e" />
+      <stop offset="1" stop-color="#131815" />
+    </linearGradient>
+    <linearGradient id="skin" x2=".3" y2="1">
+      <stop stop-color="#e3c6a2" />
+      <stop offset="1" stop-color="#b88c69" />
+    </linearGradient>
+    <linearGradient id="yun" x2=".75" y2="1">
+      <stop stop-color="#728879" />
+      <stop offset="1" stop-color="#303e39" />
+    </linearGradient>
+    <linearGradient id="heng" x2=".8" y2="1">
+      <stop stop-color="#b68978" />
+      <stop offset="1" stop-color="#584842" />
+    </linearGradient>
+    <linearGradient id="xun" x2=".8" y2="1">
+      <stop stop-color="#a79065" />
+      <stop offset="1" stop-color="#54543f" />
+    </linearGradient>
+    <linearGradient id="fei" x2=".8" y2="1">
+      <stop stop-color="#a65843" />
+      <stop offset="1" stop-color="#493331" />
+    </linearGradient>
+    <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="4" r=".45" fill="#f3dbad" opacity=".18" />
+      <path d="M0 8 8 0" stroke="#fff1cf" stroke-width=".35" opacity=".09" />
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <clipPath id="clip">
+      <path d="M12 16Q12 8 20 8h140q8 0 8 8v208H12Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="180" height="240" fill="#4a4a3b" />
+    <path d="M4 174 34 118l26 44 26-83 27 45 31-37 37 82v78H4Z" fill="#5d5945" />
+    <circle cx="132" cy="62" r="41" fill="#c9a563" opacity=".14" />
+    <path d="M1 215q18-47 65-53l25 31 33-31q43 10 63 60v28H1Z" fill="url(#xun)" stroke="#c4ad78" stroke-width="2" />
+    <path d="M70 161q20 15 41 1l9 36-27 18-29-22Z" fill="#dfd2b2" stroke="#a79873" />
+    <path d="M76 134h33v36q-17 16-35-2Z" fill="url(#skin)" />
+    <path d="M54 79q2-53 38-55 43-1 43 56l-7 56q-14 27-39 27-26-5-35-30Z" fill="url(#skin)" />
+    <path d="M51 85q-8-40 8-63Q76 0 94 15q31-16 49 22 8 16 3 47l-11 6q-12-20-12-42-33 12-64 0l-.5 42Z" fill="#292b27" />
+    <path d="M62 28q26 6 45-12 17 14 30 8l-5 28Q94 42 66 51Z" fill="#d1bc83" stroke="#896d4e" stroke-width="1.5" />
+    <path d="M73 104q12-7 23 0m10 0q12-7 22 0" fill="none" stroke="#574a3b" stroke-width="2.1" stroke-linecap="round" />
+    <ellipse cx="83" cy="108" rx="2.2" ry="1.7" fill="#342b23" />
+    <ellipse cx="115" cy="108" rx="2.2" ry="1.7" fill="#342b23" />
+    <path d="M100 111v17l-5 4 7 2" fill="none" stroke="#a57455" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M91 141q11 4 20-2m-28 5q7 8 16 5l7-7" fill="none" stroke="#75473f" stroke-width="2" stroke-linecap="round" />
+    <path d="M66 151 51 169l39 38 4-24 14 22 29-39-21-18-6 29-17 11-19-13Z" fill="#e5d7b5" stroke="#917954" stroke-width="1.7" />
+    <path d="m6 202 35-20 11 43 35-17m87-2-27-23-17 49" fill="none" stroke="#d1b67e" stroke-width="1.4" opacity=".7" />
+    <path d="M18 43q11-11 25-7m95 93q16-6 29 4" fill="none" stroke="#dbc997" opacity=".4" />
+  </g>
+  <path d="M12 16Q12 8 20 8h140q8 0 8 8v208H12Z" fill="none" stroke="#c8ae79" stroke-width="2" />
+  <rect width="180" height="240" fill="url(#grain)" opacity=".8" />
+</svg>

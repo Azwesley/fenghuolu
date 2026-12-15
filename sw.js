@@ -1,4 +1,4 @@
-const VERSION = "fenghuolu-v2";
+const VERSION = "fenghuolu-v3";
 const CORE = ["./", "./index.html", "./style.css", "./game.js", "./manifest.webmanifest", "./assets/icon.svg", "./assets/heroes.svg", "./assets/hero-yun.svg", "./assets/hero-heng.svg", "./assets/hero-xun.svg", "./assets/hero-fei.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

@@ -1,0 +1,16 @@
+{
+  "id": ".",
+  "name": "烽火录 · 烟起时分",
+  "short_name": "烽火录",
+  "description": "一款原创五人暗身份卡牌对局",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111512",
+  "theme_color": "#171b18",
+  "icons": [
+    { "src": "assets/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any maskable" }
+  ]
+}

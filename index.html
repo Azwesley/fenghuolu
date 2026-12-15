@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171b18">
+  <meta name="description" content="一款原创的五人暗身份三国风卡牌桌游。无需登录，手机浏览器即可开战。">
+  <meta property="og:title" content="烽火录 · 烟起时分">
+  <meta property="og:description" content="五人暗身份卡牌对局。听军令，读人心。点开即战。">
+  <meta property="og:type" content="website">
+  <title>烽火录 · 烟起时分</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="烽火录首页">
+        <span class="brand-mark" aria-hidden="true">烽</span>
+        <span class="brand-type"><strong>烽火录</strong><small>风起群雄 · 胜负由人</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="quiet-btn" id="help-btn" aria-label="查看规则">规则</button>
+        <button class="sound-btn" id="sound-btn" aria-label="关闭音效">◖♪</button>
+        <button class="share-btn" id="share-btn"><span aria-hidden="true">↗</span><span>邀友同观</span></button>
+      </div>
+    </header>
+    <section class="game">
+      <div class="ribbon"><span class="ribbon-line"></span><span>卷 · 壹</span><span class="ribbon-line"></span></div>
+      <div class="table-heading"><span id="chapter-kicker">第一回 · 烽烟既起</span><span class="rule-dot">◆</span><span id="turn-label">静候入局</span></div>
+      <section id="lobby" class="lobby" aria-label="选择武将">
+        <div class="intro-copy"><span class="intro-eyebrow">天下大势 · 以五人局演义</span><h1>烟起时分</h1><p>诏书未至，营火先明。<br>四方来客里，谁愿与君同生？</p></div>
+        <div class="choice-label"><span>选择你的武将</span><span>四位英雄 · 各有绝技</span></div>
+        <div class="hero-choices" id="hero-choices"></div>
+        <button class="begin-btn" id="begin-btn">击鼓入局<span aria-hidden="true">　↗</span></button>
+        <div class="lobby-note"><span>⚔</span> 五人暗身份 · 本局身份 <b>义军</b> · 离线也能玩</div>
+      </section>
+      <section id="board" class="board hidden" aria-label="战场">
+        <div class="opponents">
+          <div class="seat p2" id="seat-2"></div><div class="seat p3" id="seat-3"></div>
+          <div class="seat p1" id="seat-1"></div><div class="seat p4" id="seat-4"></div>
+        </div>
+        <div class="center-stage">
+          <div class="center-art" aria-hidden="true">
+            <div class="mountains"></div><div class="sun"><i></i></div><div class="crane">✣</div>
+            <span class="center-stamp">风·云·不·测</span>
+          </div>
+          <div class="battle-notice" id="battle-notice" aria-live="polite">鼓声初动，诸军听令。</div>
+          <div class="battle-stacks">
+            <div class="stack"><span class="stack-icon">▰</span><strong id="deck-count">36</strong><small>余牌</small></div>
+            <div class="direction-mark" id="direction-mark">◆</div>
+            <div class="stack discard-stack"><span class="stack-icon">◇</span><strong id="discard-count">0</strong><small>弃牌</small></div>
+          </div>
+        </div>
+        <div class="player-seat" id="player-seat"></div>
+        <section class="hand-panel">
+          <div class="hand-toolbar">
+            <div class="hand-title"><span>手中筹策</span><small id="hand-count">0 张</small></div>
+            <button class="end-turn-btn" id="end-turn">结束回合 <span>↗</span></button>
+          </div>
+          <div class="hand-scroll"><div class="hand" id="hand"></div></div>
+          <p class="hand-tip" id="hand-tip">出「攻」并点选范围内的对手，或选择其他卡牌施展计策。</p>
+        </section>
+        <aside class="log-panel" aria-label="战报">
+          <div class="log-heading"><span class="live-dot"></span><strong>军报</strong><small>即时战况</small><button id="expand-log" aria-label="展开军报">⌄</button></div>
+          <div class="battle-log" id="battle-log" aria-live="polite"></div>
+        </aside>
+        <div class="gameover hidden" id="gameover">
+          <div class="gameover-sash">本局终章</div>
+          <div class="gameover-seal">战</div>
+          <h2 id="outcome-title"></h2><p id="outcome-text"></p>
+          <button id="replay-btn" class="begin-btn replay-btn">换将再战 <span>↗</span></button>
+          <button id="lobby-btn" class="restart-text">返回选将</button>
+        </div>
+        <div class="reaction hidden" id="reaction" role="dialog" aria-modal="true" aria-labelledby="reaction-title">
+          <div class="reaction-card"><span class="reaction-kicker">攻势来袭</span><strong id="reaction-title">是否使用「闪」？</strong><p id="reaction-copy"></p><div><button id="dodge-btn">使出「闪」</button><button id="take-hit-btn">正面承受</button></div></div>
+        </div>
+      </section>
+    </section>
+    <footer class="footer"><span>烽火录</span><span class="footer-flourish">✳</span><span>自有山河 · 独此一局</span><span id="round-count"></span></footer>
+    <div id="toast" class="toast" role="status"></div>
+    <div class="modal-backdrop hidden" id="modal">
+      <section class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" aria-label="关闭">×</button><div class="modal-kicker">一盏茶 · 阅尽战局</div>
+        <h2 id="modal-title">军中约法</h2>
+        <div class="rule-list">
+          <div><b>壹</b><span><strong>制胜</strong>你是义军。击败身份公开的君主即可取胜。若你被击败，本局便告终。</span></div>
+          <div><b>贰</b><span><strong>出牌</strong>轮到你时摸两张牌。「攻」可伤一名相邻敌手，「疗」回复一点体力，「观星」再摸两张。</span></div>
+          <div><b>叁</b><span><strong>看穿</strong>其他身份暂时保密。死亡时公开。留意互相施「疗」的同盟，君主与谋士也可能相互支援。</span></div>
+          <div><b>肆</b><span><strong>身法</strong>「陆绯」每回合可额外出一张「攻」。「崔岳」每回合替自己挡下一点伤害。</span></div>
+          <div><b>伍</b><span><strong>手机</strong>点击选牌，再点击高亮的对手。你也可以双击「攻」自动选最近的敌手。</span></div>
+        </div>
+        <div class="modal-note">每局由浏览器现场发牌 · 随机选择暗身份 · 仅供即兴对弈</div>
+      </section>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
